@@ -40,6 +40,82 @@ h1 {
   opacity: 0.9;
 }
 
+.event-section {
+  padding: 15px 20px;
+  background: #f8f9fa;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.event-name-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.event-name-container label {
+  font-weight: 600;
+  color: #495057;
+  min-width: 50px;
+}
+
+.editable-field {
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  position: relative;
+  background: transparent;
+  border: 2px solid transparent;
+  min-height: 24px;
+  display: inline-block;
+}
+
+.editable-field:hover {
+  background: rgba(102, 126, 234, 0.1);
+  border-color: rgba(102, 126, 234, 0.3);
+}
+
+.editable-field.editing {
+  background: white;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  outline: none;
+}
+
+.editable-field.placeholder {
+  color: #6c757d;
+  font-style: italic;
+}
+
+#event-name {
+  flex: 1;
+  font-weight: 500;
+  font-size: 15px;
+}
+
+.exchange-header .editable-field {
+  color: white;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.exchange-header .editable-field:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.exchange-header .editable-field.editing {
+  background: white;
+  color: #333;
+  border-color: #667eea;
+}
+
+.outcome-label {
+  min-width: 80px;
+  font-weight: 500;
+  color: #495057;
+}
+
 .exchanges-container {
   padding: 20px;
 }
@@ -137,6 +213,16 @@ h1 {
   font-size: 12px;
   color: #6c757d;
   margin-bottom: 5px;
+}
+
+.combo-description {
+  font-weight: 600;
+  color: #495057;
+}
+
+.combo-details {
+  font-size: 11px;
+  color: #6c757d;
 }
 
 .combination-result {

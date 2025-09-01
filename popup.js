@@ -2,7 +2,9 @@ class ArbitrageCalculator {
   constructor() {
     this.exchanges = ['A', 'B'];
     this.outcomes = ['A', 'B'];
+    this.editableFields = new Map();
     this.initializeEventListeners();
+    this.initializeEditableFields();
     this.updateArbitrageAnalysis();
   }
 
@@ -27,6 +29,145 @@ class ArbitrageCalculator {
         this.addExchange();
       });
     }
+  }
+
+  initializeEditableFields() {
+    // Find all editable fields and set up event listeners
+    const editableFields = document.querySelectorAll('.editable-field');
+    
+    editableFields.forEach(field => {
+      this.setupEditableField(field);
+    });
+  }
+
+  setupEditableField(field) {
+    const originalText = field.textContent;
+    const placeholder = field.dataset.placeholder || originalText;
+    
+    // Store original text
+    this.editableFields.set(field.id, originalText);
+    
+    // Click to edit
+    field.addEventListener('click', () => {
+      if (!field.classList.contains('editing')) {
+        this.startEditing(field, placeholder);
+      }
+    });
+    
+    // Handle keyboard events
+    field.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        this.finishEditing(field);
+      } else if (e.key === 'Escape') {
+        this.cancelEditing(field);
+      }
+    });
+    
+    // Handle blur (lose focus)
+    field.addEventListener('blur', () => {
+      this.finishEditing(field);
+    });
+  }
+
+  startEditing(field, placeholder) {
+    field.classList.add('editing');
+    field.contentEditable = true;
+    
+    // If showing placeholder, clear it
+    if (field.classList.contains('placeholder')) {
+      field.textContent = '';
+      field.classList.remove('placeholder');
+    }
+    
+    // Select all text
+    field.focus();
+    const range = document.createRange();
+    range.selectNodeContents(field);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+
+  finishEditing(field) {
+    field.classList.remove('editing');
+    field.contentEditable = false;
+    
+    const newText = field.textContent.trim();
+    const placeholder = field.dataset.placeholder;
+    
+    // If empty, show placeholder
+    if (!newText) {
+      field.textContent = placeholder;
+      field.classList.add('placeholder');
+    } else {
+      field.classList.remove('placeholder');
+      this.editableFields.set(field.id, newText);
+    }
+    
+    // Update references in arbitrage analysis
+    this.updateNameReferences();
+  }
+
+  cancelEditing(field) {
+    field.classList.remove('editing');
+    field.contentEditable = false;
+    
+    // Restore original text
+    const originalText = this.editableFields.get(field.id) || field.dataset.placeholder;
+    field.textContent = originalText;
+    
+    if (originalText === field.dataset.placeholder) {
+      field.classList.add('placeholder');
+    } else {
+      field.classList.remove('placeholder');
+    }
+  }
+
+  updateNameReferences() {
+    // Update exchange name references in arbitrage analysis
+    const exchangeAName = this.getFieldText('exchange-name-A') || 'Exchange A';
+    const exchangeBName = this.getFieldText('exchange-name-B') || 'Exchange B';
+    const outcomeAName = this.getFieldText('outcome-label-A') || 'Outcome A';
+    const outcomeBName = this.getFieldText('outcome-label-B') || 'Outcome B';
+    
+    // Update all references
+    document.getElementById('exchange-A-name-ref').textContent = exchangeAName;
+    document.getElementById('exchange-B-name-ref').textContent = exchangeBName;
+    document.getElementById('exchange-A-name-ref-2').textContent = exchangeAName;
+    document.getElementById('exchange-B-name-ref-2').textContent = exchangeBName;
+    
+    document.getElementById('outcome-A-name-ref').textContent = outcomeAName;
+    document.getElementById('outcome-B-name-ref').textContent = outcomeBName;
+    document.getElementById('outcome-A-name-ref-2').textContent = outcomeAName;
+    document.getElementById('outcome-B-name-ref-2').textContent = outcomeBName;
+    
+    // Update outcome labels in both exchanges
+    const outcomeLabelsA = document.querySelectorAll('#outcome-label-A-2');
+    const outcomeLabelsB = document.querySelectorAll('#outcome-label-B-2');
+    
+    outcomeLabelsA.forEach(label => {
+      if (!label.classList.contains('editing')) {
+        label.textContent = outcomeAName + ':';
+      }
+    });
+    
+    outcomeLabelsB.forEach(label => {
+      if (!label.classList.contains('editing')) {
+        label.textContent = outcomeBName + ':';
+      }
+    });
+  }
+
+  getFieldText(fieldId) {
+    const field = document.getElementById(fieldId);
+    if (!field) return null;
+    
+    if (field.classList.contains('placeholder')) {
+      return field.dataset.placeholder;
+    }
+    
+    return field.textContent.replace(':', '').trim();
   }
 
   handleOddsInput(event, exchange, outcome) {
@@ -148,7 +289,18 @@ class ArbitrageCalculator {
 
 // Initialize the calculator when the popup loads
 document.addEventListener('DOMContentLoaded', () => {
-  new ArbitrageCalculator();
+  const calculator = new ArbitrageCalculator();
+  
+  // Set up initial placeholder states
+  const editableFields = document.querySelectorAll('.editable-field');
+  editableFields.forEach(field => {
+    const text = field.textContent.trim();
+    const placeholder = field.dataset.placeholder;
+    
+    if (text === placeholder) {
+      field.classList.add('placeholder');
+    }
+  });
 });
 
 // Add some example data for testing (remove in production)
