@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Implicitus</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Implicitus</h1>
+      <p class="subtitle">Betting Arbitrage Detector</p>
+    </header>
+
+    <div class="exchanges-container">
+      <!-- Exchange A -->
+      <div class="exchange-card">
+        <div class="exchange-header">
+          <h3>Exchange A</h3>
+        </div>
+        <div class="outcome-inputs">
+          <div class="outcome">
+            <label>Outcome A:</label>
+            <input type="number" 
+                   id="exchangeA-outcomeA" 
+                   placeholder="e.g., 1.23" 
+                   step="0.01" 
+                   min="1.01">
+            <span class="implied-prob" id="exchangeA-outcomeA-prob"></span>
+          </div>
+          <div class="outcome">
+            <label>Outcome B:</label>
+            <input type="number" 
+                   id="exchangeA-outcomeB" 
+                   placeholder="e.g., 4.63" 
+                   step="0.01" 
+                   min="1.01">
+            <span class="implied-prob" id="exchangeA-outcomeB-prob"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exchange B -->
+      <div class="exchange-card">
+        <div class="exchange-header">
+          <h3>Exchange B</h3>
+        </div>
+        <div class="outcome-inputs">
+          <div class="outcome">
+            <label>Outcome A:</label>
+            <input type="number" 
+                   id="exchangeB-outcomeA" 
+                   placeholder="e.g., 2.15" 
+                   step="0.01" 
+                   min="1.01">
+            <span class="implied-prob" id="exchangeB-outcomeA-prob"></span>
+          </div>
+          <div class="outcome">
+            <label>Outcome B:</label>
+            <input type="number" 
+                   id="exchangeB-outcomeB" 
+                   placeholder="e.g., 1.95" 
+                   step="0.01" 
+                   min="1.01">
+            <span class="implied-prob" id="exchangeB-outcomeB-prob"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Arbitrage Analysis -->
+    <div class="arbitrage-analysis">
+      <h3>Arbitrage Analysis</h3>
+      <div class="arbitrage-combinations">
+        <div class="combination" id="combo1">
+          <div class="combination-label">A₁ + B₂ (Exchange A Outcome A + Exchange B Outcome B)</div>
+          <div class="combination-result">
+            <span class="total-prob" id="combo1-total"></span>
+            <span class="arbitrage-status" id="combo1-status"></span>
+          </div>
+        </div>
+        <div class="combination" id="combo2">
+          <div class="combination-label">A₂ + B₁ (Exchange A Outcome B + Exchange B Outcome A)</div>
+          <div class="combination-result">
+            <span class="total-prob" id="combo2-total"></span>
+            <span class="arbitrage-status" id="combo2-status"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="add-exchange">
+      <button id="add-exchange-btn">+ Add Exchange</button>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
