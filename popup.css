@@ -58,6 +58,31 @@ h1 {
   min-width: 50px;
 }
 
+.reset-button {
+  background: #dc3545;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.reset-button:hover {
+  background: #c82333;
+  transform: rotate(180deg);
+}
+
+.reset-button:active {
+  transform: rotate(180deg) scale(0.95);
+}
+
 .editable-field {
   cursor: pointer;
   padding: 4px 8px;

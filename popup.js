@@ -3,12 +3,13 @@ class ArbitrageCalculator {
     this.exchanges = ['A', 'B'];
     this.outcomes = ['A', 'B'];
     this.editableFields = new Map();
+    this.storageKey = 'implicitus_data';
     this.initializeEventListeners();
     this.initializeEditableFields();
-    this.updateArbitrageAnalysis();
+    this.loadStoredData();
   }
 
-  initializeEventListeners() {
+  async initializeEventListeners() {
     // Add event listeners for all input fields
     this.exchanges.forEach(exchange => {
       this.outcomes.forEach(outcome => {
@@ -17,6 +18,7 @@ class ArbitrageCalculator {
         if (input) {
           input.addEventListener('input', (e) => {
             this.handleOddsInput(e, exchange, outcome);
+            this.saveData();
           });
         }
       });
@@ -27,6 +29,14 @@ class ArbitrageCalculator {
     if (addExchangeBtn) {
       addExchangeBtn.addEventListener('click', () => {
         this.addExchange();
+      });
+    }
+
+    // Add reset button
+    const resetBtn = document.getElementById('reset-btn');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        this.resetAllData();
       });
     }
   }
@@ -107,6 +117,9 @@ class ArbitrageCalculator {
     
     // Update references in arbitrage analysis
     this.updateNameReferences();
+    
+    // Save data to storage
+    this.saveData();
   }
 
   cancelEditing(field) {
@@ -285,22 +298,183 @@ class ArbitrageCalculator {
       profit: (Math.min(bet1 * odds1, bet2 * odds2) - totalStake).toFixed(2)
     };
   }
+
+  // Save data to Chrome storage
+  async saveData() {
+    try {
+      const data = {
+        editableFields: Object.fromEntries(this.editableFields),
+        oddsValues: {},
+        timestamp: Date.now()
+      };
+
+      // Save odds values
+      this.exchanges.forEach(exchange => {
+        this.outcomes.forEach(outcome => {
+          const inputId = `exchange${exchange}-outcome${outcome}`;
+          const input = document.getElementById(inputId);
+          if (input && input.value) {
+            data.oddsValues[inputId] = input.value;
+          }
+        });
+      });
+
+      await chrome.storage.local.set({ [this.storageKey]: data });
+    } catch (error) {
+      console.error('Error saving data:', error);
+    }
+  }
+
+  // Load data from Chrome storage
+  async loadStoredData() {
+    try {
+      const result = await chrome.storage.local.get([this.storageKey]);
+      const data = result[this.storageKey];
+
+      if (data) {
+        // Restore editable fields
+        if (data.editableFields) {
+          Object.entries(data.editableFields).forEach(([fieldId, value]) => {
+            const field = document.getElementById(fieldId);
+            if (field && value !== field.dataset.placeholder) {
+              field.textContent = value;
+              field.classList.remove('placeholder');
+              this.editableFields.set(fieldId, value);
+            }
+          });
+        }
+
+        // Restore odds values
+        if (data.oddsValues) {
+          Object.entries(data.oddsValues).forEach(([inputId, value]) => {
+            const input = document.getElementById(inputId);
+            if (input) {
+              input.value = value;
+              // Trigger input event to update probabilities
+              input.dispatchEvent(new Event('input'));
+            }
+          });
+        }
+
+        // Update references after loading
+        this.updateNameReferences();
+      }
+
+      // Always update arbitrage analysis after loading
+      this.updateArbitrageAnalysis();
+    } catch (error) {
+      console.error('Error loading data:', error);
+      this.updateArbitrageAnalysis();
+    }
+  }
+
+  // Reset all data
+  async resetAllData() {
+    try {
+      // Show confirmation dialog
+      const confirmed = confirm('Are you sure you want to reset all data? This will clear all exchange names, event name, and odds values.');
+      
+      if (!confirmed) return;
+
+      // Clear storage
+      await chrome.storage.local.remove([this.storageKey]);
+
+      // Reset editable fields to placeholders
+      this.editableFields.clear();
+      const editableFields = document.querySelectorAll('.editable-field');
+      editableFields.forEach(field => {
+        field.textContent = field.dataset.placeholder;
+        field.classList.add('placeholder');
+      });
+
+      // Clear all odds inputs
+      this.exchanges.forEach(exchange => {
+        this.outcomes.forEach(outcome => {
+          const inputId = `exchange${exchange}-outcome${outcome}`;
+          const input = document.getElementById(inputId);
+          if (input) {
+            input.value = '';
+          }
+          
+          // Clear probability displays
+          const probSpanId = `exchange${exchange}-outcome${outcome}-prob`;
+          const probSpan = document.getElementById(probSpanId);
+          if (probSpan) {
+            probSpan.textContent = '';
+          }
+        });
+      });
+
+      // Update references and analysis
+      this.updateNameReferences();
+      this.updateArbitrageAnalysis();
+
+      // Show success message
+      this.showTemporaryMessage('All data has been reset!');
+    } catch (error) {
+      console.error('Error resetting data:', error);
+    }
+  }
+
+  // Show temporary message
+  showTemporaryMessage(message) {
+    // Create message element
+    const messageDiv = document.createElement('div');
+    messageDiv.textContent = message;
+    messageDiv.style.cssText = `
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #28a745;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-weight: 600;
+      z-index: 1000;
+      animation: fadeInOut 2s ease;
+    `;
+
+    // Add CSS animation
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes fadeInOut {
+        0% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+        20%, 80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+      }
+    `;
+    document.head.appendChild(style);
+
+    // Add to page and remove after animation
+    document.body.appendChild(messageDiv);
+    setTimeout(() => {
+      if (messageDiv.parentNode) {
+        messageDiv.parentNode.removeChild(messageDiv);
+      }
+      if (style.parentNode) {
+        style.parentNode.removeChild(style);
+      }
+    }, 2000);
+  }
 }
 
 // Initialize the calculator when the popup loads
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   const calculator = new ArbitrageCalculator();
   
-  // Set up initial placeholder states
-  const editableFields = document.querySelectorAll('.editable-field');
-  editableFields.forEach(field => {
-    const text = field.textContent.trim();
-    const placeholder = field.dataset.placeholder;
-    
-    if (text === placeholder) {
-      field.classList.add('placeholder');
-    }
-  });
+  // Set up initial placeholder states for fields that don't have stored data
+  setTimeout(() => {
+    const editableFields = document.querySelectorAll('.editable-field');
+    editableFields.forEach(field => {
+      const text = field.textContent.trim();
+      const placeholder = field.dataset.placeholder;
+      
+      if (text === placeholder) {
+        field.classList.add('placeholder');
+      }
+    });
+  }, 100);
 });
 
 // Add some example data for testing (remove in production)

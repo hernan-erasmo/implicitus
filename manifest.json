@@ -4,7 +4,8 @@
   "version": "1.0",
   "description": "Detect betting arbitrage opportunities by analyzing decimal odds across multiple exchanges",
   "permissions": [
-    "activeTab"
+    "activeTab",
+    "storage"
   ],
   "action": {
     "default_popup": "popup.html",
